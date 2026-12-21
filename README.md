@@ -517,3 +517,7 @@ until a Plane release fixes them.
 | secret\_ids | Secret Manager secrets the deployment uses (IDs only, never values). |
 | subnet\_name | Subnet the GKE nodes run in. |
 <!-- END_TF_DOCS -->
+
+## License
+
+GNU Affero General Public License v3.0, the same licence as Plane. See [LICENSE](LICENSE).
