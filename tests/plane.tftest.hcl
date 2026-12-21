@@ -834,7 +834,7 @@ run "plane_identity" {
   }
   variables {
     pods_cidr          = "10.61.0.0/16"
-    plane_version      = "v4.0.1"
+    plane_version      = "v4.2.0"
     chart_version      = "4.1.0"
     chart_repository   = "https://helm.plane.so/"
     chart_name         = "plane-enterprise"

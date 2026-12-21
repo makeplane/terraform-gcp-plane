@@ -59,6 +59,9 @@ module "plane" {
 Release candidates are used only with an exact `version` (e.g. `version = "0.1.0-rc.1"`). Without the Registry:
 `source = "git::https://github.com/makeplane/terraform-gcp-plane.git?ref=v0.1.0-rc.1"`.
 
+Installs Plane v4.2.0 with plane-enterprise chart 4.1.0 by default, and needs chart 4.1.0 or later. Plane AI
+needs a newer Plane release: see [Plane AI](#plane-ai).
+
 A full example is in [`examples/complete`](examples/complete). For a step-by-step installation, see the
 [deployment guide](docs/deployment-guide.md).
 
