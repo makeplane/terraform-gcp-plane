@@ -3,7 +3,8 @@
 Terraform module that deploys [Plane](https://plane.so) Commercial on Google Cloud with one `terraform apply`: the
 project APIs, the network, a GKE cluster, managed data services and Plane itself (the `plane-enterprise` Helm chart).
 
-> Published on the Terraform Registry as [`makeplane/plane/gcp`](https://registry.terraform.io/modules/makeplane/plane/gcp). Issues and pull requests: this repository.
+> **Status:** release candidate (`0.1.0-rc.1`). It will be published on the Terraform Registry as `makeplane/plane/gcp`;
+> until then, use the git source below. Issues and pull requests: this repository.
 
 ## What it creates
 
@@ -56,14 +57,14 @@ module "plane" {
 ```
 
 Release candidates are used only with an exact `version` (e.g. `version = "0.1.0-rc.1"`). Without the Registry:
-`source = "git::https://github.com/makeplane/terraform-gcp-plane.git?ref=v0.1.0"`.
+`source = "git::https://github.com/makeplane/terraform-gcp-plane.git?ref=v0.1.0-rc.1"`.
 
 A full example is in [`examples/complete`](examples/complete). For a step-by-step installation, see the
 [deployment guide](docs/deployment-guide.md).
 
 ## Prerequisites
 
-- The `plane-enterprise` chart 3.14.0 or later (the default `chart_version`).
+- The `plane-enterprise` chart 4.1.0 or later (the default `chart_version`).
 - Terraform ≥ 1.10, the **gcloud CLI** and **`gke-gcloud-auth-plugin`** on `PATH` (Helm authenticates to GKE with
   it). Without the plugin, the plan stops with an error naming it, before any Helm release is read.
 - A GCP project with billing linked, **dedicated to Plane**: GKE's admin role is project-wide. The Service Usage and
@@ -119,7 +120,7 @@ module's subnet instead. An MX record can't point at an IP, so the email service
 and an MX record naming it. Keep Cloudflare records DNS-only (no proxy): Traefik terminates TLS.
 
 **Path B routes:** generate Plane's routes for your controller from the chart and the values the module generated
-(`chart_version`, default 3.14.0; if you set `plane_values`, add it as a second `-f`). The routes serve TLS from the
+(`chart_version`, default 4.1.0; if you set `plane_values`, add it as a second `-f`). The routes serve TLS from the
 Secret named by `tls_secret_name` (`plane-tls`) in namespace `plane`.
 
 ```bash
@@ -201,7 +202,7 @@ there is nothing to configure in the admin UI. It needs:
 
 - **`opensearch.enabled`** (the default): at its first start, Plane AI creates the embedding model in the in-cluster
   OpenSearch (an ML connector to the provider), its pipelines and its indexes. With pi on, the module gives OpenSearch
-  a 1.5 GB heap in a 3 GiB memory limit (chart 3.14.0+).
+  a 1.5 GB heap in a 3 GiB memory limit (chart 4.1.0+).
 - **`plane_version`**: Plane AI needs a Plane release that supports GCS storage. This version of the module refuses
   `enable_components.pi` at plan until that release is out; see the [CHANGELOG](CHANGELOG.md).
 - **A chat key and a Cohere key.** Both are required: the module refuses Plane AI without them. Any vendor key, or a
@@ -357,7 +358,7 @@ it back.
 
   Turning OpenSearch off and on again generates a new password while its old disk keeps the old one: delete that disk's
   PVC while OpenSearch is off.
-- **Plane AI (pi) needs a Plane release whose Plane AI supports GCS storage**, and plane-enterprise 3.14.0+ (see
+- **Plane AI (pi) needs a Plane release whose Plane AI supports GCS storage**, and plane-enterprise 4.1.0+ (see
   [Plane AI](#plane-ai)).
 - **Disk sizes of the in-cluster RabbitMQ and OpenSearch are set at install** (`rabbitmq.volume_size_gb`,
   `opensearch.volume_size_gb`): they go into the StatefulSets' volume claim templates, which Kubernetes can't change, so
@@ -368,7 +369,7 @@ it back.
   `ingress.mode = "none"`, then `"automated"` with the new scheme; the web IP changes, so update DNS (deployment guide,
   section 10).
 - **Redis always uses TLS** (port 6378): Memorystore's server CA is passed to every Plane service through the chart's
-  `customCA` (plane-enterprise 3.14.0+).
+  `customCA` (plane-enterprise 4.1.0+).
 - **`use_storage_proxy`** (default `false`): browsers upload to and download from the bucket directly with signed URLs,
   and the bucket allows CORS from `domain`. With `true`, work item attachments, editor images and similar go through
   Plane's api, which reaches the bucket with its own identity. silo, live and pi don't read this setting, and Plane AI on
@@ -465,7 +466,7 @@ until a Plane release fixes them.
 | bucket\_force\_destroy | Allow terraform destroy to delete the uploads bucket even when it holds objects. | `bool` | `false` | no |
 | chart\_name | Chart name in `chart_repository`. | `string` | `"plane-enterprise"` | no |
 | chart\_repository | Override to use a mirror or private copy of the chart repository. | `string` | `"https://helm.plane.so/"` | no |
-| chart\_version | plane-enterprise Helm chart version. 3.14.0 or later (the bundled RabbitMQ reads its credentials from an External Secrets Secret, and the OpenSearch heap Plane AI needs can be set). | `string` | `"3.14.0"` | no |
+| chart\_version | plane-enterprise Helm chart version. 4.1.0 or later (the bundled RabbitMQ reads its credentials from an External Secrets Secret, and the OpenSearch heap Plane AI needs can be set). | `string` | `"4.1.0"` | no |
 | cluster\_admin\_members | IAM members (user:…, group:…, serviceAccount:…) granted roles/container.admin on the project. The identity running Terraform needs it already. | `list(string)` | `[]` | no |
 | deployment\_mode | How Plane runs. Only "gke" is available in this release. | `string` | `"gke"` | no |
 | email | Plane's email service (inbound email to work items). On by default with its own internet-facing passthrough load<br/>balancer on a reserved static IP (ports 25 SMTP, 465 SMTPS, 587 submission), the sender's IP preserved. smtp\_domain is<br/>the domain that receives mail (default "intake.<domain>"): create an A record for it pointing at the<br/>email\_load\_balancer\_ip output and an MX record naming it (see dns\_records). Certificate: your own via<br/>certificate\_secret (a Secret Manager secret like ingress.tls\_certificate\_secret), else the email app's own<br/>self-signed certificate (fine for receiving mail). load\_balancer = false keeps the service running with no load<br/>balancer (not reachable from the internet); enabled = false turns the service and its load balancer off. | <pre>object({<br/>    enabled            = optional(bool, true)<br/>    smtp_domain        = optional(string)<br/>    load_balancer      = optional(bool, true)<br/>    certificate_secret = optional(string)<br/>  })</pre> | `{}` | no |
@@ -480,10 +481,10 @@ until a Plane release fixes them.
 | opensearch | OpenSearch for Plane's search, run in the cluster by the chart (GCP has no managed OpenSearch), on by default: one<br/>node on a persistent disk of volume\_size\_gb, credentials generated, stored in Secret<br/>Manager and synced by External Secrets. Set volume\_size\_gb before the first install: Kubernetes can't change it<br/>afterwards (to grow the disk, see the deployment guide). The chart's Job creates the search indexes after every<br/>install and upgrade. enabled = false: Plane runs with search indexing off. | <pre>object({<br/>    enabled        = optional(bool, true)<br/>    volume_size_gb = optional(number, 50)<br/>    # Index names are "<index_prefix>_<name>" (default "plane"). Changing it on a running install<br/>    # needs the indexes created again and re-filled (manage_search_index index create + document index).<br/>    index_prefix = optional(string, "plane")<br/>  })</pre> | `{}` | no |
 | pi | Plane AI's models, used when enable\_components.pi = true (needs OpenSearch). The module sets up semantic search<br/>(pi creates the embedding model in OpenSearch at startup) and chat. Chat (api\_keys.chat\_provider): a vendor key,<br/>"openai" (default), "anthropic", "xai", "baseten" or "meta", which gives that vendor's built-in models; or "custom":<br/>your own model on any OpenAI-compatible API (pi's custom LLM). "custom" requires an OpenAI-compatible API: the OpenAI<br/>Chat Completions API at api\_keys.chat\_base\_url (e.g. https://host/v1, serving /chat/completions, with a bearer<br/>key); set it with chat\_base\_url and chat\_model (required), chat\_model\_name (default chat\_model) and chat\_max\_tokens<br/>(default 128000), and these four are only for "custom". Embeddings on Cohere (api\_keys.embedding\_model,<br/>cohere/embed-v4.0; or cohere/embed-english-v3.0, cohere/embed-english-v2.0). Both keys are required, each a Secret<br/>Manager secret in project\_id, as "projects/<project\_id>/secrets/<name>": plain text, or JSON with *\_key\_json\_field<br/>naming the field (one JSON secret can hold both). The search indexes take the embedding model's dimension even with<br/>pi off, so choose the model before the first install, even if pi is enabled later: changing it later needs the<br/>search indexes recreated. | <pre>object({<br/>    api_keys = optional(object({<br/>      chat_provider            = optional(string, "openai")<br/>      chat_key_secret          = optional(string)<br/>      chat_key_json_field      = optional(string)<br/>      chat_base_url            = optional(string)<br/>      chat_model               = optional(string)<br/>      chat_model_name          = optional(string)<br/>      chat_max_tokens          = optional(number)<br/>      embedding_model          = optional(string, "cohere/embed-v4.0")<br/>      embedding_key_secret     = optional(string)<br/>      embedding_key_json_field = optional(string)<br/>    }), {})<br/>  })</pre> | `{}` | no |
 | plane\_values | Extra plane-enterprise chart values (YAML string), merged last. Never put secrets here: they end up in Terraform state and the Helm release. | `string` | `""` | no |
-| plane\_version | Plane release to install (chart planeVersion). Plane AI (enable\_components.pi) needs a release whose Plane AI supports GCS storage. Release tags are checked against the minimum versions; other tags aren't checked. | `string` | `"v4.0.1"` | no |
+| plane\_version | Plane release to install (chart planeVersion). Plane AI (enable\_components.pi) needs a release whose Plane AI supports GCS storage. Release tags are checked against the minimum versions; other tags aren't checked. | `string` | `"v4.2.0"` | no |
 | postgres | Cloud SQL for PostgreSQL: private IP only, TLS required (ENCRYPTED\_ONLY), regional high availability, backups with<br/>point-in-time recovery. The module creates the databases plane and plane\_pi and the user plane (password generated,<br/>in Secret Manager). deletion\_protection turns on both Terraform's and Cloud SQL's own protection. final\_backup: Cloud<br/>SQL takes a last backup when the instance is deleted and keeps it for final\_backup\_retention\_days (1-365), after<br/>terraform destroy; automated backups are deleted with the instance. Changing it restarts the instance.<br/>backup\_retention\_days (8-365) is the number of daily backups kept: Cloud SQL needs more backups than the 7 days of<br/>transaction logs kept for point-in-time recovery. password\_version (default 1): Bump to rotate the database password<br/>on the next apply: Plane has a short, planned interruption while its pods pick up the new password. There is no<br/>automatic rotation. | <pre>object({<br/>    database_version            = optional(string, "POSTGRES_15")<br/>    tier                        = optional(string, "db-custom-2-8192")<br/>    edition                     = optional(string, "ENTERPRISE")<br/>    availability_type           = optional(string, "REGIONAL")<br/>    disk_size_gb                = optional(number, 100)<br/>    disk_type                   = optional(string, "PD_SSD")<br/>    backup_retention_days       = optional(number, 14)<br/>    point_in_time_recovery      = optional(bool, true)<br/>    deletion_protection         = optional(bool, true)<br/>    final_backup                = optional(bool, true)<br/>    final_backup_retention_days = optional(number, 30)<br/>    password_version            = optional(number, 1)<br/>  })</pre> | `{}` | no |
 | rabbitmq | RabbitMQ, run in the cluster by the chart (GCP has no managed RabbitMQ): one node on a persistent disk of volume\_size\_gb. Set the size before the first install: Kubernetes can't change it afterwards (to grow the disk, see the deployment guide). Its credentials are generated, stored in Secret Manager and synced by External Secrets. | <pre>object({<br/>    volume_size_gb = optional(number, 10)<br/>  })</pre> | `{}` | no |
-| redis | Memorystore for Redis, reached over private services access with an AUTH string (in Secret Manager) and always over<br/>TLS (port 6378), with Memorystore's server CA trusted through the chart's customCA (every Plane service,<br/>plane-enterprise 3.14.0+). STANDARD\_HA keeps a replica in another zone with automatic failover. persistence (default<br/>true) takes an RDB snapshot every rdb\_snapshot\_period (ONE\_HOUR, SIX\_HOURS, TWELVE\_HOURS or TWENTY\_FOUR\_HOURS), on every tier: STANDARD\_HA restores from<br/>the replica first and the snapshot only if that fails; BASIC restores from the snapshot after a restart. | <pre>object({<br/>    version             = optional(string, "REDIS_7_2")<br/>    tier                = optional(string, "STANDARD_HA")<br/>    memory_size_gb      = optional(number, 4)<br/>    persistence         = optional(bool, true)<br/>    rdb_snapshot_period = optional(string, "TWENTY_FOUR_HOURS")<br/>  })</pre> | `{}` | no |
+| redis | Memorystore for Redis, reached over private services access with an AUTH string (in Secret Manager) and always over<br/>TLS (port 6378), with Memorystore's server CA trusted through the chart's customCA (every Plane service,<br/>plane-enterprise 4.1.0+). STANDARD\_HA keeps a replica in another zone with automatic failover. persistence (default<br/>true) takes an RDB snapshot every rdb\_snapshot\_period (ONE\_HOUR, SIX\_HOURS, TWELVE\_HOURS or TWENTY\_FOUR\_HOURS), on every tier: STANDARD\_HA restores from<br/>the replica first and the snapshot only if that fails; BASIC restores from the snapshot after a restart. | <pre>object({<br/>    version             = optional(string, "REDIS_7_2")<br/>    tier                = optional(string, "STANDARD_HA")<br/>    memory_size_gb      = optional(number, 4)<br/>    persistence         = optional(bool, true)<br/>    rdb_snapshot_period = optional(string, "TWENTY_FOUR_HOURS")<br/>  })</pre> | `{}` | no |
 | release\_channel | GKE release channel. GKE picks and upgrades the Kubernetes version within it. | `string` | `"REGULAR"` | no |
 | tls\_secret\_name | Path A: name of the Kubernetes TLS Secret in the plane namespace that Traefik serves. Written by cert-manager (acme\_email) or by External Secrets from ingress.tls\_certificate\_secret. | `string` | `"plane-tls"` | no |
 | use\_storage\_proxy | How browsers reach files in the uploads bucket. false (default): browsers upload to and download from the bucket<br/>directly with signed URLs, and the bucket allows CORS from domain. true: work item attachments, editor images and<br/>similar go through Plane's api, which reaches the bucket with its own identity. silo, live and pi don't read this<br/>setting, and Plane AI on GCS keeps direct signed URLs in both modes, so the bucket keeps its CORS configuration<br/>either way. Proxied traffic adds load on the api and is subject to the ingress body limit, so size both for large<br/>files. | `bool` | `false` | no |

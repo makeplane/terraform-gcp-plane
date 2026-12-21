@@ -292,7 +292,7 @@ Before you set it to `true`:
 
 Plane AI runs on the same uploads bucket and in-cluster OpenSearch as Plane. It needs:
 
-- **Plane** at a release whose Plane AI supports Cloud Storage, and the Plane Commercial Helm chart **3.14.0 or
+- **Plane** at a release whose Plane AI supports Cloud Storage, and the Plane Commercial Helm chart **4.1.0 or
   later** (the default). This version of the module refuses `enable_components.pi` at plan until that Plane release
   is out; see the CHANGELOG.
 - **Search on** (`opensearch.enabled`, the default). With Plane AI, OpenSearch gets a larger memory allowance (1.5 GB
@@ -499,7 +499,7 @@ before applying.
 
 | Task | How |
 |---|---|
-| Upgrade Plane | Use the new module release: set the new module `version` (or check out the new tag if you use the example directly), then `terraform init -upgrade -backend-config=backend.hcl`, plan and apply. Read the release notes first. Migrations and search indexes run automatically. To pick a version yourself, set `plane_version` (and `chart_version`, 3.14.0 or later). Option B: regenerate and re-apply your routes. |
+| Upgrade Plane | Use the new module release: set the new module `version` (or check out the new tag if you use the example directly), then `terraform init -upgrade -backend-config=backend.hcl`, plan and apply. Read the release notes first. Migrations and search indexes run automatically. To pick a version yourself, set `plane_version` (and `chart_version`, 4.1.0 or later). Option B: regenerate and re-apply your routes. |
 | More capacity | Raise the node limit (`node_pool = { max_per_zone = 3 }`); the GKE cluster autoscaler adds nodes when pods need room. Add Plane replicas through `plane_values`, for example `plane_values = "services: { api: { replicas: 4 }, worker: { replicas: 4 } }"`. |
 | Kubernetes upgrades | Automatic, within the release channel (`release_channel`, default `REGULAR`), on Saturdays and Sundays between 02:00 and 08:00 UTC. Nodes are replaced one at a time. Plane's api, worker, web and live run two replicas and stay up; RabbitMQ and OpenSearch restart briefly when their node is replaced. With `STABLE`, a plan may show a harmless provider deprecation warning. |
 | Renew your certificate (A.2, email) | Add a new version of the secret (below). Plane picks it up within an hour. Option A.1 renews automatically. |
