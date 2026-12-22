@@ -134,7 +134,7 @@ domain = "plane.example.com" # never change after install
 # use_storage_proxy    = false # true: attachments and editor images go through Plane's api (deployment guide, section 5)
 # bucket_force_destroy = false
 
-# plane_version    = "v4.2.0"
+# plane_version    = "v4.2.1"
 # chart_version    = "4.1.0"
 # chart_repository = "https://helm.plane.so/"
 # chart_name       = "plane-enterprise"

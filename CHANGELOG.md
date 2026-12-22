@@ -5,7 +5,7 @@
 First release candidate.
 
 ### Requirements
-- plane-enterprise chart 4.1.0 or later. The defaults are chart 4.1.0 and Plane v4.2.0.
+- plane-enterprise chart 4.1.0 or later. The defaults are chart 4.1.0 and Plane v4.2.1.
 - Plane AI needs a Plane release that supports GCS storage. This version of the module refuses
   `enable_components.pi` at plan until that release is out.
 

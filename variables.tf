@@ -37,7 +37,7 @@ variable "deployment_mode" {
 variable "plane_version" {
   description = "Plane release to install (chart planeVersion). Plane AI (enable_components.pi) needs a release whose Plane AI supports GCS storage. Release tags are checked against the minimum versions; other tags aren't checked."
   type        = string
-  default     = "v4.2.0"
+  default     = "v4.2.1"
   nullable    = false
 
   validation {
