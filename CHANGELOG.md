@@ -10,8 +10,7 @@ First release candidate.
   earlier don't support it on GCS.
 
 ### Known issues
-- On GCS, copying a work item or page copies none of its files on Plane v4.2.1 and earlier (see README, "Known
-  Plane issues").
+- On GCS, copying a work item or page copies none of its files on Plane v4.2.1 and earlier.
 
 ### Features
 - `deployment_mode = "gke"`: an empty GCP project to a running Plane Commercial in one apply. The module enables the

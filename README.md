@@ -401,38 +401,6 @@ it back.
   delete them. The Cloud SQL instance name has a random suffix, so a reinstall with the same `name` isn't blocked by
   Cloud SQL's week-long name reservation. The project APIs stay on.
 
-## Known Plane issues
-
-They apply to the Plane releases this module version supports.
-
-- **Copying a work item or page leaves its files behind on GCS** (Plane v4.2.1 and earlier). The copy has none of
-  the original's attachments or editor images: Plane's copy task fails on GCS. Workaround: upload the files again to
-  the copy.
-- **Plane AI chat fails after the first sign-up in god-mode.** pi-api's log shows "Failed to retrieve OAuth
-  credentials". Run this once:
-
-  ```bash
-  kubectl -n plane exec deploy/plane-api-wl -- python manage.py reset_marketplace_app_secrets
-  kubectl -n plane rollout restart deploy/plane-pi-api-wl deploy/plane-pi-worker-wl
-  ```
-
-- **Semantic search fails on a new install.** pi-api logs `[neural] unknown token [VALUE_NULL] after [model_id]`.
-  Cause: pi-api can start before its migrate Job creates the embedding model, and keeps "no model" until it restarts.
-  Fix: once the `plane-pi-api-migrate-…` Job has completed, restart pi-api and pi-worker (the `rollout restart`
-  above).
-- **Workspace data isn't searchable by meaning until 03:00 UTC on a new install.** Cause: the module turns on Plane
-  AI's indexing, but a workspace's first full feed runs daily. To feed now, check the list, then queue it:
-
-  ```bash
-  kubectl -n plane exec deploy/plane-pi-api-wl -- python -m pier.cli opensearch vectorize --stuck --dry-run
-  kubectl -n plane exec deploy/plane-pi-api-wl -- python -m pier.cli opensearch vectorize --stuck --yes
-  ```
-
-  `--stuck` picks every workspace that needs a feed; never name workspaces.
-- **A changed upload limit shows in the web app only after up to 2 hours** (`env.doc_upload_size_limit` through
-  `plane_values`). Cause: the api caches the instance settings the web app reads. The api already applies the new
-  limit.
-
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
