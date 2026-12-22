@@ -403,13 +403,13 @@ it back.
 
 ## Known Plane issues
 
-These are Plane (product) issues, not module issues. They apply to the Plane releases this module version supports.
+They apply to the Plane releases this module version supports.
 
 - **Copying a work item or page leaves its files behind on GCS** (Plane v4.2.1 and earlier). The copy has none of
   the original's attachments or editor images: Plane's copy task fails on GCS. Workaround: upload the files again to
   the copy.
 - **Plane AI chat fails after the first sign-up in god-mode.** pi-api's log shows "Failed to retrieve OAuth
-  credentials". Cause: the first admin sign-up doesn't create Plane's marketplace apps. Fix:
+  credentials". Run this once:
 
   ```bash
   kubectl -n plane exec deploy/plane-api-wl -- python manage.py reset_marketplace_app_secrets
