@@ -24,7 +24,7 @@ resource "random_password" "opensearch" {
   min_special      = 2
 
   lifecycle {
-    # Set only when the security index is first created (on its disk); see README to rotate it.
+    # Set only when the security index is first created (on its disk); see docs/operations.md to rotate it.
     ignore_changes = all
   }
 }

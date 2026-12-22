@@ -12,7 +12,7 @@ locals {
     load_balancer = var.email.enabled && var.email.load_balancer
   })
 
-  # Above every Plane release: refuses Plane AI on release tags (Plane v4.2.1 and earlier don't support it on GCS).
+  # Above every Plane release: refuses Plane AI on release tags.
   pi_min_plane_version = "v99.0.0"
 
   # Plane AI's Cohere embedding models and their vector dimensions.

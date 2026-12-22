@@ -107,7 +107,7 @@ domain = "plane.example.com" # never change after install
 # enable_components = {
 #   silo   = true
 #   drawio = true
-#   pi     = false # Plane AI: also set pi below (needs opensearch and a plane_version with GCS support in pi)
+#   pi     = false # Plane AI: not available in this version of the module
 # }
 
 # Plane AI (enable_components.pi = true): semantic search and chat. Both keys are required, each a Secret Manager

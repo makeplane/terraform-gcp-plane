@@ -132,7 +132,8 @@ Pick one option before you configure.
 
 **About A.1:** Let's Encrypt checks domain ownership over HTTP, so Plane must be reachable from the whole internet on
 port 80. The certificate is issued a few minutes after your DNS record points at the load balancer, and it renews
-automatically. If you need to restrict who can reach Plane, choose A.2 or B.
+automatically. If you need to restrict who can reach Plane, choose A.2 or B. While testing, use the
+Let's Encrypt staging server (`acme_server`).
 
 **Email certificate (any option):** the email service uses a certificate for encrypted mail. If you don't provide one,
 it generates a self-signed certificate. That's fine for receiving mail from other mail servers. To use a trusted one,
@@ -197,9 +198,12 @@ Get the module at a release from the Registry page or the repository's tags:
 ```bash
 git clone https://github.com/makeplane/terraform-gcp-plane.git
 cd terraform-gcp-plane
-git checkout <release-tag>   # for example v0.1.0
+git checkout <release-tag>   # for example v1.0.0-rc.1
 cd examples/complete
 ```
+
+To call the module from your own configuration instead, use `source = "makeplane/plane/gcp"` with a `version`, or
+`source = "git::https://github.com/makeplane/terraform-gcp-plane.git?ref=<release-tag>"`.
 
 Point Terraform at your state bucket:
 
@@ -293,8 +297,8 @@ Before you set it to `true`:
 Plane AI runs on the same uploads bucket and in-cluster OpenSearch as Plane. It needs:
 
 - **Plane** with a Plane AI that supports Cloud Storage, and the Plane Commercial Helm chart **4.1.0 or later** (the
-  default). Plane v4.2.1 and earlier don't have it, so this version of the module refuses `enable_components.pi` at
-  plan.
+  default). Plane AI isn't available in this version of the module, which refuses `enable_components.pi` at plan with a
+  Plane release tag.
 - **Search on** (`opensearch.enabled`, the default). With Plane AI, OpenSearch gets a larger memory allowance (1.5 GB
   heap, 3 GiB limit).
 - **Two API keys:** one for chat (OpenAI by default, or another provider below) and Cohere for embeddings (semantic
@@ -357,7 +361,7 @@ The module refuses `chat_base_url`, `chat_model`, `chat_model_name` and `chat_ma
 and set `chat_key_json_field = "chat_key"` and `embedding_key_json_field = "cohere_key"`.
 
 **Other embedding models.** Set `pi.api_keys.embedding_model` to `cohere/embed-english-v3.0` or
-`cohere/embed-english-v2.0` (the module README lists their dimensions).
+`cohere/embed-english-v2.0` ([Plane AI](plane-ai.md) lists their dimensions).
 
 **Choose the embedding model before the first install**, even if you turn Plane AI on later. Plane's search indexes
 are created at the first install with the vector dimension of `pi.api_keys.embedding_model`, whether Plane AI is on or
@@ -463,7 +467,7 @@ kubectl -n plane get externalsecret plane-web-tls   # STATUS SecretSynced
      --set ingress.enabled=true,ingress.controller=traefik \
      --show-only templates/ingress-traefik.yaml --show-only templates/traefik-middleware.yaml > plane-routes.yaml
    ```
-   The routes use Traefik's `websecure` entry point.
+   The routes use Traefik's `websecure` entry point unless you set `ingress.traefik.entryPoints`.
 
    **NGINX:**
    ```bash
@@ -476,6 +480,9 @@ kubectl -n plane get externalsecret plane-web-tls   # STATUS SecretSynced
    **Other controllers** (GKE Gateway and others): use the generated NGINX Ingress as the route table: each path, the
    service and port it goes to. Plane needs WebSocket support on `/live/` and an upload size limit of at least 20 MB
    (more with `use_storage_proxy = true`; see section 5).
+
+   Your ingress should drop the client-sent `CF-Connecting-IP`, `True-Client-IP` and `X-Real-IP` headers and must not
+   pass a client-sent `X-Forwarded-For` through (the api takes its leftmost entry), as option A's Traefik does.
 4. **Apply the routes:**
    ```bash
    kubectl -n plane apply -f plane-routes.yaml
@@ -505,7 +512,7 @@ before applying.
 | Renew your certificate (A.2, email) | Add a new version of the secret (below). Plane picks it up within an hour. Option A.1 renews automatically. |
 | Backups | Cloud SQL keeps the last 14 daily backups and 7 days of logs for point-in-time recovery, and takes a final backup if the instance is deleted (section 11). Memorystore takes a daily snapshot (`redis.rdb_snapshot_period`). The uploads bucket keeps old versions of files for 30 days. Back up RabbitMQ and OpenSearch with disk snapshots (below). |
 | Secrets | Database, cache, RabbitMQ and OpenSearch credentials and Plane's app keys are in Secret Manager as `<name>-plane-*` (`terraform output secret_ids`). |
-| Rotate the RabbitMQ or OpenSearch password | They're generated once and Terraform never changes them, because the servers read them only at first boot. To rotate one, follow the steps in the module README ("Things to know"). |
+| Rotate the RabbitMQ or OpenSearch password | They're generated once and Terraform never changes them, because the servers read them only at first boot. To rotate one, follow the steps in [Operations](operations.md#rotating-the-rabbitmq-or-opensearch-password). |
 | Rotate AI provider keys | Add a new version of the key's secret (`printf %s "<new-key>" \| gcloud secrets versions add plane-openai-key --project <project-id> --data-file=-`). Plane picks it up within an hour and restarts the Plane AI services. Plane AI keeps the embedding key in the OpenSearch connector it created, so a new embedding key also needs that connector updated. |
 
 **Never change** `name` or `domain` after installation, and never delete or change the `<name>-plane-app-keys` secret:
