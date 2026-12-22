@@ -408,6 +408,9 @@ it back.
 These are Plane (product) issues, not module issues. They apply to the Plane releases this module version supports,
 until a Plane release fixes them.
 
+- **Copying a work item or page leaves its files behind on GCS** (Plane v4.2.1 and earlier). The copy has none of
+  the original's attachments or editor images: Plane's copy task fails on GCS. Workaround: upload the files again to
+  the copy. A later Plane release fixes it.
 - **Plane AI chat fails after the first sign-up in god-mode.** pi-api's log shows "Failed to retrieve OAuth
   credentials". Cause: the first admin sign-up doesn't create Plane's marketplace apps. Fix:
 

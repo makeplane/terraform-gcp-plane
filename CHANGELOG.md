@@ -9,6 +9,10 @@ First release candidate.
 - Plane AI needs a Plane release that supports GCS storage. This version of the module refuses
   `enable_components.pi` at plan until that release is out.
 
+### Known issues
+- On GCS, copying a work item or page copies none of its files on Plane v4.2.1 and earlier (see README, "Known
+  Plane issues").
+
 ### Features
 - `deployment_mode = "gke"`: an empty GCP project to a running Plane Commercial in one apply. The module enables the
   project APIs it needs (`enable_apis`).
