@@ -294,7 +294,7 @@ Plane AI runs on the same uploads bucket and in-cluster OpenSearch as Plane. It 
 
 - **Plane** with a Plane AI that supports Cloud Storage, and the Plane Commercial Helm chart **4.1.0 or later** (the
   default). Plane v4.2.1 and earlier don't have it, so this version of the module refuses `enable_components.pi` at
-  plan; see the CHANGELOG.
+  plan.
 - **Search on** (`opensearch.enabled`, the default). With Plane AI, OpenSearch gets a larger memory allowance (1.5 GB
   heap, 3 GiB limit).
 - **Two API keys:** one for chat (OpenAI by default, or another provider below) and Cohere for embeddings (semantic
