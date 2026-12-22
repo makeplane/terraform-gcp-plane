@@ -292,9 +292,9 @@ Before you set it to `true`:
 
 Plane AI runs on the same uploads bucket and in-cluster OpenSearch as Plane. It needs:
 
-- **Plane** at a release whose Plane AI supports Cloud Storage, and the Plane Commercial Helm chart **4.1.0 or
-  later** (the default). This version of the module refuses `enable_components.pi` at plan until that Plane release
-  is out; see the CHANGELOG.
+- **Plane** with a Plane AI that supports Cloud Storage, and the Plane Commercial Helm chart **4.1.0 or later** (the
+  default). Plane v4.2.1 and earlier don't have it, so this version of the module refuses `enable_components.pi` at
+  plan; see the CHANGELOG.
 - **Search on** (`opensearch.enabled`, the default). With Plane AI, OpenSearch gets a larger memory allowance (1.5 GB
   heap, 3 GiB limit).
 - **Two API keys:** one for chat (OpenAI by default, or another provider below) and Cohere for embeddings (semantic
@@ -641,7 +641,7 @@ SQL's week-long reservation of deleted instance names doesn't block you.
 | Browser certificate warning (A.2) | The certificate secret has the wrong keys or doesn't cover the domain | Keys must be `tls.crt` and `tls.key`; `kubectl -n plane describe externalsecret plane-web-tls` |
 | An ExternalSecret isn't `SecretSynced` | The secret doesn't exist in `project_id`, has no version, or isn't JSON with the expected keys (the AI provider keys are plain text, or JSON with the `*_key_json_field` you set) | `kubectl -n plane describe externalsecret <name>`. Right after the first apply, Workload Identity can take a minute or two to work: the error clears on its own |
 | `Invalid value for variable "ingress"` | Option A needs exactly one certificate source, or Let's Encrypt was combined with restricted access | Set either `acme_email` or `ingress.tls_certificate_secret`; with Let's Encrypt keep the load balancer internet-facing and open |
-| `Invalid value for variable "enable_components"`, `"plane_version"` or `"pi"` | Plane AI is on without search or without both API keys, with a Plane release older than the minimum, a secret in another project, an unsupported provider or embedding model, or `custom`-only settings with a vendor provider | Keep `opensearch.enabled`, set both `pi.api_keys` secrets, raise `plane_version`, pick a supported provider and Cohere model, or set `chat_base_url` and `chat_model` only with `chat_provider = "custom"` (section 5) |
+| `Invalid value for variable "enable_components"`, `"plane_version"` or `"pi"` | Plane AI is on without search or without both API keys, with a Plane release that doesn't support it, a secret in another project, an unsupported provider or embedding model, or `custom`-only settings with a vendor provider | Keep `opensearch.enabled`, set both `pi.api_keys` secrets, turn Plane AI off if the release doesn't support it, pick a supported provider and Cohere model, or set `chat_base_url` and `chat_model` only with `chat_provider = "custom"` (section 5) |
 | `Warning: Check block assertion failed` (email certificate) | No email certificate given | Informational: the email service uses a self-signed certificate. Set `email.certificate_secret` for a trusted one |
 | Apply fails because an API "has not been used in project … or it is disabled" | A newly enabled API wasn't ready yet, or `enable_apis = false` and the API is off | Wait a few minutes and apply again, or enable the API (section 2) |
 | Apply fails with `Insufficient regional quota` or `QUOTA_EXCEEDED` | Quota too low (often N2D CPUs or external IPs) | Raise the quota (section 2) and apply again |
