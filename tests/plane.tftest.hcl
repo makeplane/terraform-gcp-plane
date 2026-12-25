@@ -349,7 +349,7 @@ run "embedding_dimension_follows_model_pi_off" {
 run "pi_on_gcs" {
   variables {
     enable_components = { pi = true }
-    plane_version     = "v99.0.0"
+    plane_version     = "v4.3.0"
     pi                = { api_keys = { chat_key_secret = var.openai_key, embedding_key_secret = var.cohere_key } }
   }
 
@@ -404,7 +404,7 @@ run "pi_on_gcs" {
 run "pi_anthropic_chat" {
   variables {
     enable_components = { pi = true }
-    plane_version     = "v99.0.0"
+    plane_version     = "v4.3.0"
     pi                = { api_keys = { chat_provider = "anthropic", chat_key_secret = var.claude_key, embedding_key_secret = var.cohere_key } }
   }
 
@@ -426,7 +426,7 @@ run "pi_anthropic_chat" {
 run "pi_xai_chat" {
   variables {
     enable_components = { pi = true }
-    plane_version     = "v99.0.0"
+    plane_version     = "v4.3.0"
     pi                = { api_keys = { chat_provider = "xai", chat_key_secret = var.chat_key, embedding_key_secret = var.cohere_key } }
   }
 
@@ -448,7 +448,7 @@ run "pi_xai_chat" {
 run "pi_baseten_chat" {
   variables {
     enable_components = { pi = true }
-    plane_version     = "v99.0.0"
+    plane_version     = "v4.3.0"
     pi                = { api_keys = { chat_provider = "baseten", chat_key_secret = var.chat_key, embedding_key_secret = var.cohere_key } }
   }
 
@@ -470,7 +470,7 @@ run "pi_baseten_chat" {
 run "pi_meta_chat" {
   variables {
     enable_components = { pi = true }
-    plane_version     = "v99.0.0"
+    plane_version     = "v4.3.0"
     pi                = { api_keys = { chat_provider = "meta", chat_key_secret = var.chat_key, embedding_key_secret = var.cohere_key } }
   }
 
@@ -492,7 +492,7 @@ run "pi_meta_chat" {
 run "pi_custom_json_fields" {
   variables {
     enable_components = { pi = true }
-    plane_version     = "v99.0.0"
+    plane_version     = "v4.3.0"
     pi = {
       api_keys = {
         chat_provider   = "custom"
@@ -531,7 +531,7 @@ run "pi_custom_json_fields" {
 run "pi_custom_defaults" {
   variables {
     enable_components = { pi = true }
-    plane_version     = "v99.0.0"
+    plane_version     = "v4.3.0"
     pi = {
       api_keys = {
         chat_provider   = "custom", chat_base_url = "http://vllm.ai.svc:8000/v1", chat_model = "openai/gpt-oss-120b"
@@ -561,7 +561,7 @@ run "pi_custom_defaults" {
 run "pi_embedding_dimension_follows_model" {
   variables {
     enable_components = { pi = true }
-    plane_version     = "v99.0.0"
+    plane_version     = "v4.3.0"
     pi = {
       api_keys = { chat_key_secret = var.openai_key, embedding_model = "cohere/embed-english-v2.0", embedding_key_secret = var.cohere_key }
     }
@@ -583,7 +583,7 @@ run "reject_pi_without_opensearch" {
   command = plan
   variables {
     enable_components = { pi = true }
-    plane_version     = "v99.0.0"
+    plane_version     = "v4.3.0"
     pi                = { api_keys = { chat_key_secret = var.openai_key, embedding_key_secret = var.cohere_key } }
     opensearch        = { enabled = false }
   }
@@ -594,7 +594,7 @@ run "reject_pi_without_keys" {
   command = plan
   variables {
     enable_components = { pi = true }
-    plane_version     = "v99.0.0"
+    plane_version     = "v4.3.0"
     pi                = { api_keys = { chat_key_secret = var.openai_key } }
   }
   expect_failures = [var.pi]
@@ -604,6 +604,7 @@ run "reject_pi_below_plane_version_floor" {
   command = plan
   variables {
     enable_components = { pi = true }
+    plane_version     = "v4.2.1"
     pi                = { api_keys = { chat_key_secret = var.openai_key, embedding_key_secret = var.cohere_key } }
   }
   expect_failures = [var.plane_version]
@@ -630,7 +631,7 @@ run "reject_bad_chat_provider" {
   command = plan
   variables {
     enable_components = { pi = true }
-    plane_version     = "v99.0.0"
+    plane_version     = "v4.3.0"
     pi                = { api_keys = { chat_provider = "groq", chat_key_secret = var.chat_key, embedding_key_secret = var.cohere_key } }
   }
   expect_failures = [var.pi]
@@ -640,7 +641,7 @@ run "reject_vendor_with_custom_fields" {
   command = plan
   variables {
     enable_components = { pi = true }
-    plane_version     = "v99.0.0"
+    plane_version     = "v4.3.0"
     pi = {
       api_keys = { chat_provider = "anthropic", chat_model = "claude-sonnet-4-6", chat_key_secret = var.claude_key, embedding_key_secret = var.cohere_key }
     }
@@ -660,7 +661,7 @@ run "reject_custom_without_base_url" {
   command = plan
   variables {
     enable_components = { pi = true }
-    plane_version     = "v99.0.0"
+    plane_version     = "v4.3.0"
     pi = {
       api_keys = { chat_provider = "custom", chat_model = "my-model", chat_key_secret = var.chat_key, embedding_key_secret = var.cohere_key }
     }
@@ -672,7 +673,7 @@ run "reject_custom_without_model" {
   command = plan
   variables {
     enable_components = { pi = true }
-    plane_version     = "v99.0.0"
+    plane_version     = "v4.3.0"
     pi = {
       api_keys = {
         chat_provider   = "custom", chat_base_url = "https://llm.example.com/v1", chat_model = " "
@@ -834,7 +835,7 @@ run "plane_identity" {
   }
   variables {
     pods_cidr          = "10.61.0.0/16"
-    plane_version      = "v4.2.1"
+    plane_version      = "v4.3.0"
     chart_version      = "4.1.0"
     chart_repository   = "https://helm.plane.so/"
     chart_name         = "plane-enterprise"

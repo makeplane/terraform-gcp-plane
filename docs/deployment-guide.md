@@ -296,9 +296,8 @@ Before you set it to `true`:
 
 Plane AI runs on the same uploads bucket and in-cluster OpenSearch as Plane. It needs:
 
-- **Plane** with a Plane AI that supports Cloud Storage, and the Plane Commercial Helm chart **4.1.0 or later** (the
-  default). Plane AI isn't available in this version of the module, which refuses `enable_components.pi` at plan with a
-  Plane release tag.
+- **Plane v4.3.0 or later** and the Plane Commercial Helm chart **4.1.0 or later** (both the defaults). The module
+  refuses Plane AI at plan with an older Plane release.
 - **Search on** (`opensearch.enabled`, the default). With Plane AI, OpenSearch gets a larger memory allowance (1.5 GB
   heap, 3 GiB limit).
 - **Two API keys:** one for chat (OpenAI by default, or another provider below) and Cohere for embeddings (semantic
@@ -327,7 +326,6 @@ pi = {
     embedding_key_secret = "projects/my-plane-project/secrets/plane-cohere-key"
   }
 }
-# plane_version = "<a release with Plane AI on Cloud Storage>" # if the module's default is older
 ```
 
 **Other chat providers.** Set `pi.api_keys.chat_provider` and store that provider's key as the chat key:

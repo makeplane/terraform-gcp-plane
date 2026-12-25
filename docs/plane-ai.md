@@ -1,7 +1,6 @@
 # Plane AI
 
-**Plane AI isn't available in this version of the module**, which refuses `enable_components.pi` at plan with a Plane
-release tag. This page describes its settings.
+Needs Plane v4.3.0 or later, the module's default. Only release tags are checked.
 
 Off by default. `enable_components = { pi = true }` turns it on, and the module then sets up everything it needs: a
 chat model and semantic search, on the same GCS bucket (keyless, through Plane's Workload Identity: no new IAM) and the
@@ -11,8 +10,6 @@ there is nothing to configure in the admin UI. It needs:
 - **`opensearch.enabled`** (the default): at its first start, Plane AI creates the embedding model in the in-cluster
   OpenSearch (an ML connector to the provider), its pipelines and its indexes. With pi on, the module gives OpenSearch
   a 1.5 GB heap in a 3 GiB memory limit (chart 4.1.0+).
-- **`plane_version`**: a Plane release with Plane AI on Cloud Storage. This version of the module accepts no release tag
-  for it.
 - **A chat key and a Cohere key.** Both are required: the module refuses Plane AI without them. Any vendor key, or a
   custom model with its endpoint, model and key, turns Plane AI's features on.
 

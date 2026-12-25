@@ -12,8 +12,8 @@ locals {
     load_balancer = var.email.enabled && var.email.load_balancer
   })
 
-  # Above every Plane release: refuses Plane AI on release tags.
-  pi_min_plane_version = "v99.0.0"
+  # The first Plane release whose Plane AI supports Cloud Storage.
+  pi_min_plane_version = "v4.3.0"
 
   # Plane AI's Cohere embedding models and their vector dimensions.
   pi_embedding_dimensions = {

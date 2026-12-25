@@ -49,8 +49,7 @@ Terraform state holds generated passwords and keys, so keep it in a private, enc
 (45 to 75 minutes), create the DNS records from the module's `dns_records` output, then open `https://<domain>`.
 
 The [deployment guide](https://github.com/makeplane/terraform-gcp-plane/blob/main/docs/deployment-guide.md) covers every
-step. This version installs Plane v4.2.1 by default and needs the `plane-enterprise` chart 4.1.0 or later (the default).
-Plane AI isn't available in this version.
+step. This version installs Plane v4.3.0 by default and needs the `plane-enterprise` chart 4.1.0 or later (the default).
 
 ## Documentation
 
