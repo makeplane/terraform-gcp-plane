@@ -5,7 +5,7 @@ terraform {
   required_providers {
     google = {
       source  = "hashicorp/google"
-      version = "8.9.0"
+      version = "8.12.0"
     }
     helm = {
       source  = "hashicorp/helm"
@@ -17,7 +17,7 @@ terraform {
     }
     random = {
       source  = "hashicorp/random"
-      version = "3.7.2"
+      version = "3.9.1"
     }
     time = {
       source  = "hashicorp/time"
