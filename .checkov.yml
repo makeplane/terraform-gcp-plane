@@ -3,3 +3,6 @@ framework:
 download-external-modules: false
 compact: true
 quiet: true
+skip-check:
+  # Registry sources are pinned by version, not commit hash.
+  - CKV_TF_1
