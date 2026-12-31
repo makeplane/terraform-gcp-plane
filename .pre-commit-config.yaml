@@ -6,6 +6,7 @@ repos:
       - id: terraform_fmt
       - id: terraform_validate
         args: ["--hook-config=--retry-once-with-cleanup=true"]
+        exclude: ^examples/ # they call the published module; CI checks them against the local code
       - id: terraform_tflint
         args: ["--args=--config=__GIT_WORKING_DIR__/.tflint.hcl"]
       - id: terraform_docs
