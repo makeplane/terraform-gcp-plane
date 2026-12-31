@@ -34,7 +34,7 @@ provider "helm" {
 
 module "plane" {
   source  = "makeplane/plane/gcp"
-  version = "1.0.0-rc.1" # a release candidate needs its exact version
+  version = "~> 1.0"
 
   project_id = "my-plane-project"
   region     = "us-central1"

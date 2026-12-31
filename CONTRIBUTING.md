@@ -9,7 +9,9 @@ Thanks for helping improve the Plane module for Google Cloud. Bug reports and fe
    and passing CI.
 2. Run the checks locally before pushing. They are the same as CI:
    - `terraform fmt -recursive`
-   - `terraform init -backend=false` and `terraform validate`, in the root and in `examples/complete`
+   - `terraform init -backend=false` and `terraform validate`, in the root and in `examples/complete`. The example calls
+     the published module: to check your change, set `source = "../../"` and remove `version` in its `main.tf`, and don't
+     commit that. CI does the same
    - `terraform test` (mock providers, no cloud credentials needed)
    - `tflint --init --config "$PWD/.tflint.hcl"` once, then `tflint --recursive --config "$PWD/.tflint.hcl"`
    - `checkov -d . --config-file .checkov.yml`

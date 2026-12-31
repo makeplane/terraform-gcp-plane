@@ -60,7 +60,7 @@ a recent Plane release; see [Plane AI](#plane-ai-optional) in section 5.
 - GKE nodes are shielded VMs. GKE upgrades the cluster automatically within its release channel (`REGULAR`), in a
   weekend maintenance window.
 
-Every size above can be changed in `terraform.tfvars`; the RabbitMQ and OpenSearch disk sizes only before the first
+Every size above can be changed in the module's settings; the RabbitMQ and OpenSearch disk sizes only before the first
 install (section 10 explains how to grow those disks later). For costs, enter these sizes in the Google Cloud pricing
 calculator for your region.
 
@@ -146,7 +146,7 @@ Store each certificate as a secret whose value is JSON with two keys: `tls.crt` 
 
 - Create it in the **same project** as Plane (`project_id`), as a regular secret. Regional secrets (created with
   `--location`) are not supported.
-- Refer to it in `terraform.tfvars` as `projects/<project-id>/secrets/<secret-name>`.
+- Refer to it in the module's settings as `projects/<project-id>/secrets/<secret-name>`.
 - One certificate can serve both web and email if it lists both names, for example `plane.example.com` and
   `intake.plane.example.com`.
 
@@ -193,62 +193,118 @@ gcloud auth application-default login
 gcloud config set project <project-id>
 ```
 
-Get the module at a release from the Registry page or the repository's tags:
+Create an empty directory for your configuration and keep it in version control. It holds two files.
 
-```bash
-git clone https://github.com/makeplane/terraform-gcp-plane.git
-cd terraform-gcp-plane
-git checkout <release-tag>   # for example v1.0.0-rc.1
-cd examples/complete
-```
-
-To call the module from your own configuration instead, use `source = "makeplane/plane/gcp"` with a `version`, or
-`source = "git::https://github.com/makeplane/terraform-gcp-plane.git?ref=<release-tag>"`.
-
-Point Terraform at your state bucket:
-
-```bash
-cp backend.hcl.example backend.hcl
-```
+**1. `backend.hcl`** points Terraform at your state bucket:
 
 ```hcl
-# backend.hcl
 bucket = "<state-bucket>"
 prefix = "plane"
 ```
 
-Create your settings file:
+**2. `main.tf`** calls the module from the Terraform Registry. Set the required values and the lines for your option:
+
+```hcl
+terraform {
+  required_version = ">= 1.10"
+  backend "gcs" {}
+}
+
+locals {
+  project_id = "my-plane-project"
+  region     = "us-central1"
+}
+
+provider "google" {
+  project = local.project_id
+  region  = local.region
+}
+
+provider "helm" {
+  kubernetes = {
+    host                   = module.plane.cluster_endpoint
+    cluster_ca_certificate = base64decode(module.plane.cluster_certificate_authority_data)
+    exec = {
+      api_version = "client.authentication.k8s.io/v1beta1"
+      command     = "gke-gcloud-auth-plugin"
+    }
+  }
+}
+
+module "plane" {
+  source  = "makeplane/plane/gcp"
+  version = "1.0.0" # the exact release you install
+
+  project_id = local.project_id
+  region     = local.region
+  name       = "plane"             # prefix for all resources, 3–20 characters; never change it
+  domain     = "plane.example.com" # never change it
+
+  # Who can reach the Kubernetes API (Terraform needs it during the apply). Use your network's ranges.
+  master_authorized_networks = ["203.0.113.0/24"]
+
+  # Option A.1: Let's Encrypt
+  ingress    = { mode = "automated" }
+  acme_email = "ops@example.com" # Let's Encrypt account email, for expiry notices
+
+  # Option A.2: your certificate (instead of the A.1 lines)
+  # ingress = { mode = "automated", tls_certificate_secret = "projects/my-plane-project/secrets/plane-web-tls" }
+
+  # Option B: bring your own ingress. Remove the A.1 lines.
+
+  # Optional: your email certificate (any option)
+  # email = { certificate_secret = "projects/my-plane-project/secrets/plane-mail-tls" }
+}
+
+# The next steps in this guide read these.
+output "configure_kubectl" {
+  value = module.plane.configure_kubectl
+}
+
+output "dns_records" {
+  value = module.plane.dns_records
+}
+
+output "plane_helm_values" {
+  value = module.plane.plane_helm_values
+}
+
+output "secret_ids" {
+  value = module.plane.secret_ids
+}
+```
+
+**Pin an exact version in production.** Terraform's lock file records provider versions, not module versions. With a
+range such as `~> 1.0`, a fresh `terraform init` (in CI, for example) can pick up a newer 1.x release, and a newer module
+release can also upgrade Plane. With an exact version, you choose when to upgrade ([section 10](#10-day-2-operations)).
+
+Every setting in this guide is an input of the `module "plane"` block. [Inputs and outputs](inputs-outputs.md) lists them
+all with their defaults.
+
+### Alternative: use the repository
+
+If you want every input ready to uncomment, clone the repository at a release and work in the complete example:
 
 ```bash
+git clone https://github.com/makeplane/terraform-gcp-plane.git
+cd terraform-gcp-plane
+git checkout <release-tag>   # for example v1.0.0
+cd examples/complete
+cp backend.hcl.example backend.hcl
 cp terraform.tfvars.example terraform.tfvars
 ```
 
-`terraform.tfvars` is the only file you edit. `terraform.tfvars.example` lists every setting with its default. Set the
-required values and the block for your option:
+Set your state bucket in `backend.hcl`, and everything else in `terraform.tfvars`: the settings have the same names as in
+the module block. The outputs above are already there. The example calls the module from the Registry too: pin its
+`version` in `main.tf`.
 
-```hcl
-project_id = "my-plane-project"
-region     = "us-central1"
-name       = "plane"             # prefix for all resources, 3–20 characters; never change it
-domain     = "plane.example.com" # never change it
+**If you can't use the Registry,** set `source = "../../"` in the example's `main.tf` and remove `version`: it then uses
+the release you checked out. In your own configuration, use the Git source, also without `version`:
+`source = "git::https://github.com/makeplane/terraform-gcp-plane.git?ref=<release-tag>"`.
 
-# Who can reach the Kubernetes API (Terraform needs it during the apply). Use your network's ranges.
-master_authorized_networks = ["203.0.113.0/24"]
+### Common optional settings
 
-# Option A.1: Let's Encrypt
-ingress    = { mode = "automated" }
-acme_email = "ops@example.com" # Let's Encrypt account email, for expiry notices
-
-# Option A.2: your certificate (instead of the A.1 lines)
-# ingress = { mode = "automated", tls_certificate_secret = "projects/my-plane-project/secrets/plane-web-tls" }
-
-# Option B: bring your own ingress. Set nothing here.
-
-# Optional: your email certificate (any option)
-# email = { certificate_secret = "projects/my-plane-project/secrets/plane-mail-tls" }
-```
-
-**Common optional settings.** For objects, set only the fields you change.
+For objects, set only the fields you change.
 
 | Setting | Example | Effect |
 |---|---|---|
@@ -313,10 +369,10 @@ printf %s "<cohere-key>" | gcloud secrets create plane-cohere-key --project <pro
   --replication-policy=user-managed --locations=<region> --data-file=-
 ```
 
-The keys go straight to Secret Manager: they never appear in `terraform.tfvars` or the Terraform state. The module
+The keys go straight to Secret Manager: they never appear in your configuration or the Terraform state. The module
 lets External Secrets read these two secrets and copies them into the cluster.
 
-**2. Turn Plane AI on** in `terraform.tfvars`:
+**2. Turn Plane AI on** in the module's settings:
 
 ```hcl
 enable_components = { pi = true }
@@ -456,8 +512,8 @@ kubectl -n plane get externalsecret plane-web-tls   # STATUS SecretSynced
    terraform output -raw plane_helm_values > plane-values.yaml
    ```
    Then run the command for your controller. Use the chart version this installation uses (`chart_version` in
-   `terraform.tfvars.example`, or your override). If you set `plane_values`, save it to a file and add it as a second
-   `-f`.
+   [Inputs and outputs](inputs-outputs.md), or your override). If you set `plane_values`, save it to a file and add it
+   as a second `-f`.
 
    **Traefik:**
    ```bash
@@ -499,12 +555,12 @@ load balancer accepts mail from any sender on ports 25, 465 and 587, as a mail s
 
 ## 10. Day-2 operations
 
-Always change the installation through `terraform.tfvars`, then `terraform plan` and `terraform apply`. Review the plan
+Always change the installation through the module's settings, then `terraform plan` and `terraform apply`. Review the plan
 before applying.
 
 | Task | How |
 |---|---|
-| Upgrade Plane | Use the new module release: set the new module `version` (or check out the new tag if you use the example directly), then `terraform init -upgrade -backend-config=backend.hcl`, plan and apply. Read the release notes first. Migrations and search indexes run automatically. To pick a version yourself, set `plane_version` (and `chart_version`, 4.1.0 or later). Option B: regenerate and re-apply your routes. |
+| Upgrade Plane | Use the new module release: set the new module `version` (or check out the new tag if you work in the clone), then `terraform init -upgrade -backend-config=backend.hcl`, plan and apply. Read the release notes first. Migrations and search indexes run automatically. To pick a version yourself, set `plane_version` (and `chart_version`, 4.1.0 or later). Option B: regenerate and re-apply your routes. |
 | More capacity | Raise the node limit (`node_pool = { max_per_zone = 3 }`); the GKE cluster autoscaler adds nodes when pods need room. Add Plane replicas through `plane_values`, for example `plane_values = "services: { api: { replicas: 4 }, worker: { replicas: 4 } }"`. |
 | Kubernetes upgrades | Automatic, within the release channel (`release_channel`, default `REGULAR`), on Saturdays and Sundays between 02:00 and 08:00 UTC. Nodes are replaced one at a time. Plane's api, worker, web and live run two replicas and stay up; RabbitMQ and OpenSearch restart briefly when their node is replaced. With `STABLE`, a plan may show a harmless provider deprecation warning. |
 | Renew your certificate (A.2, email) | Add a new version of the secret (below). Plane picks it up within an hour. Option A.1 renews automatically. |
@@ -559,7 +615,7 @@ attach it to both disks (`gcloud compute disks add-resource-policies`).
 `rabbitmq.volume_size_gb` and `opensearch.volume_size_gb` set the disk sizes at the first install only. They go into
 the StatefulSets' volume claim templates, which Kubernetes doesn't allow to change: changing them later makes the apply
 fail (section 12). To grow a disk, resize its claim directly and **leave `volume_size_gb` unchanged** in
-`terraform.tfvars`.
+the module's settings.
 
 | Service | Claim (PVC) |
 |---|---|
@@ -588,7 +644,7 @@ the module would replace the web IP while Traefik's load balancer still uses it,
 its load balancer class. To switch, remove Traefik and reinstall it. Plane is unreachable between the two applies, and
 the web IP changes.
 
-1. In `terraform.tfvars`, set `ingress = { mode = "none" }` (keep your other settings), then plan and apply. Traefik,
+1. In the module's settings, set `ingress = { mode = "none" }` (keep your other settings), then plan and apply. Traefik,
    Plane's routes and the web IP are removed.
 2. Set `ingress` back to `mode = "automated"` with the new `scheme` (internal needs your own certificate, option A.2),
    then plan and apply.
@@ -607,7 +663,7 @@ This deletes Plane and all its data.
 2. **Note the disks** of the in-cluster RabbitMQ and OpenSearch (the `DISK` column in section 10). They outlive the
    cluster, and you delete them in step 6.
 3. Turn off the database's deletion protection, and allow deleting the uploads bucket with its files. Without these,
-   `terraform destroy` stops with an error. In `terraform.tfvars` (keep the other fields of your `postgres` setting, if
+   `terraform destroy` stops with an error. In the module's settings (keep the other fields of your `postgres` setting, if
    any):
    ```hcl
    postgres             = { deletion_protection = false }

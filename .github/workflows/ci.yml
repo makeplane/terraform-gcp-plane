@@ -32,6 +32,14 @@ jobs:
       - name: terraform test (mock providers)
         run: terraform test
 
+      # The examples call the module from the Registry. Here they must check this commit's code.
+      - name: Point the examples at this code
+        run: |
+          for f in examples/*/main.tf; do
+            sed -i -E -e 's|^( *source *= *)"makeplane/plane/gcp"|\1"../../"|' -e '/^ *version *= *"~> /d' "$f"
+            grep -qE '^ *source *= *"\.\./\.\./"' "$f"
+          done
+
       - name: terraform validate (examples)
         run: |
           for d in examples/*/; do
